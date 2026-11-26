@@ -101,14 +101,13 @@ jobs:
         with:
           name: macos-compressor
           path: build/libcompressor.dylib
-  
+
   wsl-build:
     name: WSL Release
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
 
       - name: Run WSL-like environment in Docker
         run: |
@@ -124,10 +123,32 @@ jobs:
           name: wsl-compressor
           path: build/libcompressor.so
 
+  ubuntu-2204-build:
+    name: Ubuntu 22.04 Release
+    runs-on: ubuntu-latest
+    needs: [cpp-tests]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build compressor shared library in Ubuntu 22.04 Docker
+        run: |
+          docker run --rm -v $(pwd):/workspace -w /workspace -e DEBIAN_FRONTEND=noninteractive ubuntu:22.04 bash -c "\
+            apt-get update && \
+            apt-get install -y build-essential cmake && \
+            cmake -S . -B build-ubuntu-2204 -DCMAKE_BUILD_TYPE=Release && \
+            cmake --build build-ubuntu-2204 --target compressor -j 8"
+
+      - name: Upload Ubuntu 22.04 compressor shared library
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-2204-compressor
+          path: build-ubuntu-2204/libcompressor.so
+
   linux-build:
     name: Linux Release & UPX pack
     runs-on: ubuntu-latest
-    needs: [windows-build]
+    needs: [windows-build, ubuntu-2204-build]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -149,6 +170,12 @@ jobs:
         with:
           name: wsl-compressor
           path: artifacts/wsl
+
+      - name: Download Ubuntu 22.04 shared library artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ubuntu-2204-compressor
+          path: artifacts/ubuntu-2204
 
       - name: Configure (Release)
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -195,10 +222,6 @@ jobs:
           git commit -m "ci: update compressor shared libraries [skip ci]"
           git push origin HEAD:${GITHUB_REF#refs/heads/}
 
-      # GitHub releases require unique asset filenames; the Linux and WSL builds
-      # both produce libcompressor.so, so they are renamed to libcompressor-linux.so
-      # and libcompressor-wsl.so for the release while src/bin keeps the
-      # platform-conventional names for FFI auto-resolution.
       - name: Stage release assets with distinct names
         run: |
           mkdir -p release-assets
@@ -206,6 +229,7 @@ jobs:
           cp src/bin/compressor.dll release-assets/compressor.dll
           cp artifacts/macos/libcompressor.dylib release-assets/libcompressor.dylib
           cp artifacts/wsl/libcompressor.so release-assets/libcompressor-wsl.so
+          cp artifacts/ubuntu-2204/libcompressor.so release-assets/libcompressor-ubuntu-2204.so
 
       - name: Attach shared libraries to release
         if: github.event_name == 'release' && github.event.action == 'published'
@@ -218,3 +242,4 @@ jobs:
             release-assets/compressor.dll
             release-assets/libcompressor.dylib
             release-assets/libcompressor-wsl.so
+            release-assets/libcompressor-ubuntu-2204.so
