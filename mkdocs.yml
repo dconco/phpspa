@@ -231,3 +231,7 @@ extra:
 # Copyright
 copyright: >
    Copyright &copy; 2026 <a href="https://github.com/dconco" target="_blank" rel="noopener">Dave Conco</a>. All rights reserved.
+
+# Generate llms.txt + llms-full.txt for AI tools at build time (never committed)
+hooks:
+   - hooks/llms.py
