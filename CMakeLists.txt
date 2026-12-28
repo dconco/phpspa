@@ -18,8 +18,11 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
             # macOS: Use -Wl,-dead_strip instead of --gc-sections
             set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-dead_strip")
         else()
-            # Linux: Strip symbols and remove unused sections
-            set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -s -Wl,--gc-sections")
+            # Linux: Strip symbols and remove unused sections.
+            # Static-link libgcc/libstdc++ so the shipped .so carries its
+            # own C++ runtime and does not depend on the host distro's
+            # version (Ubuntu-built .so segfaulted in std::regex on Arch).
+            set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -s -Wl,--gc-sections -static-libgcc -static-libstdc++")
         endif()
     endif()
 endif()
