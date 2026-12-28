@@ -11,8 +11,13 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
         add_compile_options(/O2 /Oi /Ot /GL)  # O2=optimize, Oi=intrinsics, Ot=favor speed, GL=whole program
         set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "${CMAKE_SHARED_LINKER_FLAGS_RELEASE} /LTCG /OPT:REF /OPT:ICF")
     else()
-        # GCC/Clang (Linux/macOS): Optimize for size
-        add_compile_options(-Os -ffunction-sections -fdata-sections)  # Os=optimize for size
+        # GCC/Clang (Linux/macOS): Optimize for size.
+        # Baseline x86-64 instruction set: -O3 auto-vectorization on CI
+        # runners emitted AVX that older CPUs reject with SIGILL.
+        add_compile_options(-Os -ffunction-sections -fdata-sections)
+        if(NOT APPLE)
+            add_compile_options(-march=x86-64 -mtune=generic)
+        endif()
         
         if(APPLE)
             # macOS: Use -Wl,-dead_strip instead of --gc-sections
