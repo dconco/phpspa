@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-22.04, windows-latest]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -104,7 +104,7 @@ jobs:
   
   wsl-build:
     name: WSL Release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -126,7 +126,7 @@ jobs:
 
   linux-build:
     name: Linux Release & UPX pack
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     needs: [windows-build]
     steps:
       - name: Checkout repository

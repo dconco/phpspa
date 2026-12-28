@@ -109,7 +109,7 @@ class Validate
      * @return mixed The validated value, converted back to its original type.
      */
     private static function realValidate($value) {
-        if (!\is_bool($value) && !\is_int($value) && !\is_numeric($value) && !\is_float($value) && !\is_double($value) && !\is_string($value)) {
+        if (!\is_bool($value) && !\is_int($value) && !\is_numeric($value) && !\is_float($value) && !\is_string($value)) {
             return $value;
         }
 
@@ -136,7 +136,7 @@ class Validate
         $convertedValue = \is_bool($value) || $type === 'boolean'
             ? (bool) $value
             : (\is_numeric($value) || \is_int($value) || $type === 'integer'
-                ? (\is_double($value) || \is_float($value) || $type === 'double' || strpos((string) $value, '.') !== false
+                ? (\is_float($value) || $type === 'double' || strpos((string) $value, '.') !== false
                     ? (float) $value
                     : (int) $value)
                 : $value);

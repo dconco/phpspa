@@ -11,15 +11,23 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
         add_compile_options(/O2 /Oi /Ot /GL)  # O2=optimize, Oi=intrinsics, Ot=favor speed, GL=whole program
         set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "${CMAKE_SHARED_LINKER_FLAGS_RELEASE} /LTCG /OPT:REF /OPT:ICF")
     else()
-        # GCC/Clang (Linux/macOS): Optimize for size
-        add_compile_options(-Os -ffunction-sections -fdata-sections)  # Os=optimize for size
+        # GCC/Clang (Linux/macOS): Optimize for size.
+        # Baseline x86-64 instruction set: -O3 auto-vectorization on CI
+        # runners emitted AVX that older CPUs reject with SIGILL.
+        add_compile_options(-Os -ffunction-sections -fdata-sections)
+        if(NOT APPLE)
+            add_compile_options(-march=x86-64 -mtune=generic)
+        endif()
         
         if(APPLE)
             # macOS: Use -Wl,-dead_strip instead of --gc-sections
             set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-dead_strip")
         else()
-            # Linux: Strip symbols and remove unused sections
-            set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -s -Wl,--gc-sections")
+            # Linux: Strip symbols and remove unused sections.
+            # Static-link libgcc/libstdc++ so the shipped .so carries its
+            # own C++ runtime and does not depend on the host distro's
+            # version (Ubuntu-built .so segfaulted in std::regex on Arch).
+            set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -s -Wl,--gc-sections -static-libgcc -static-libstdc++")
         endif()
     endif()
 endif()
