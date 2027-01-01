@@ -58,6 +58,6 @@ class FormatComponent implements ArrayAccess {
 
    public function __invoke(): mixed
    {
-      return ComponentValueCodec::encode(($this->data)(func_get_args()));
+      return ComponentValueCodec::encode(($this->data)(...func_get_args()));
    }
 }
