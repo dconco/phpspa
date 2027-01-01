@@ -180,8 +180,8 @@
     | [`DOM::Title()`](https://phpspa.readthedocs.io/en/stable/references/dom-utilities/) | Get or set page title dynamically | v2.0.4 |
     | [`fmt()`](https://phpspa.readthedocs.io/en/stable/references/helpers/fmt/) | Type preservation for component props | v2.0.1 |
     | [`import()`](https://phpspa.readthedocs.io/en/stable/references/file-import-utility/) | Secure file imports | v1.1.0 |
-    | [`response()`](https://phpspa.readthedocs.io/en/stable/references/response/) | HTTP response builder | v1.1.8 |
-    | [`router()`](https://phpspa.readthedocs.io/en/stable/references/router/) | Router instance access | v2.0.4 |
+    | [`Response`](https://phpspa.readthedocs.io/en/stable/references/response/) | HTTP response builder | v1.1.8 |
+    | [`Router`](https://phpspa.readthedocs.io/en/stable/references/router/) | Router instance access | v2.0.4 |
 
 === "Components"
 
