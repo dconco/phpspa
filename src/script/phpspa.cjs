@@ -73,8 +73,13 @@ class RuntimeManager {
      */
     static triggerEffects(key, value) {
         RuntimeManager.effects.forEach(effect => {
-            if (!effect.dependencies || effect.dependencies.length === 0) {
+            if (!effect.dependencies) {
                 RuntimeManager.invokeEffect(effect, effect.dependencies);
+                return;
+            }
+            // An empty array means "mount only", as the docs promise: it must not
+            // re-run on every state change.
+            if (effect.dependencies.length === 0) {
                 return;
             }
             const nextDeps = RuntimeManager.resolveDependencies(effect.dependencies);
